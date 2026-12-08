@@ -23,7 +23,7 @@ O sistema processa pagamentos através de múltiplos gateways de forma resilient
 - **TDD** — 50 testes funcionais passando
 - **Cálculo de valor via backend** — o cliente informa produtos e quantidades, o valor é calculado pelo servidor
 - **Segurança** — apenas os 4 últimos dígitos do cartão são armazenados
-- **Docker Compose** — ambiente completo com um único comando
+- **Docker Compose** — MySQL e mocks dos gateways com um único comando
 
 ---
 
@@ -64,18 +64,24 @@ Para rodar com Docker:
 ```bash
 # 1. Clone o repositório
 git clone https://github.com/lh5818181/betalent-payment-api.git
-cd betalent-payment-api/adonisjs-app
+cd betalent-payment-api
 
-# 2. Copie o arquivo de variáveis de ambiente
+# 2. Instale as dependências e copie o arquivo de variáveis de ambiente
+npm install
 cp .env.example .env
 
-# 3. Suba todos os containers (MySQL + App + Gateways Mock)
+# 3. Suba os containers do MySQL e dos gateways mock
 docker-compose up -d
 
-# 4. Execute as migrations e o seeder
-docker-compose exec app node ace migration:run
-docker-compose exec app node ace db:seed
+# 4. Execute as migrations e o seeder (localmente, na raiz do projeto)
+node ace migration:run
+node ace db:seed
+
+# 5. Inicie o servidor
+node ace serve --watch
 ```
+
+> O `docker-compose.yml` sobe apenas a infraestrutura (MySQL e gateways mock); a aplicação roda localmente com `node ace serve --watch`.
 
 A API estará disponível em `http://localhost:3333`.
 
@@ -86,7 +92,7 @@ A API estará disponível em `http://localhost:3333`.
 ```bash
 # 1. Clone o repositório
 git clone https://github.com/lh5818181/betalent-payment-api.git
-cd betalent-payment-api/adonisjs-app
+cd betalent-payment-api
 
 # 2. Instale as dependências
 npm install
@@ -241,7 +247,7 @@ A API estará disponível em `http://localhost:3333`.
 ### Estrutura do Projeto
 
 ```
-adonisjs-app/
+betalent-payment-api/
 ├── app/
 │   ├── controllers/          # Camada HTTP — recebe e responde requisições
 │   │   ├── payments_controller.ts
@@ -374,7 +380,7 @@ curl http://localhost:3002
 - [x] Autenticação via Access Tokens
 - [x] Validação de dados com VineJS
 - [x] TDD com 50 testes funcionais passando
-- [x] Docker Compose com MySQL, aplicação e mock dos gateways
+- [x] Docker Compose com MySQL e mock dos gateways
 - [x] Apenas os 4 últimos dígitos do cartão são armazenados
 - [x] README detalhado
 
